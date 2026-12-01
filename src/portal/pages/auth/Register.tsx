@@ -195,12 +195,12 @@ export default function Register() {
         <section className="d-flex flex-lg-row-fluid" aria-label="3S Portal introduction">
           <div className="d-flex flex-column flex-center pb-0 pb-lg-10 p-10 w-100">
             <img
-              className="theme-light-show mx-auto mw-100 w-150px w-lg-300px mb-10 mb-lg-20"
-              src="/assets/media/auth/agency.png"
-              alt=""
+              className="theme-light-show mx-auto mw-100 w-250px w-lg-500px mb-10 mb-lg-20"
+              src="/assets/media/auth/skowla-owl-logo-black.png"
+              alt="Skowla"
             />
             <img
-              className="theme-dark-show mx-auto mw-100 w-150px w-lg-300px mb-10 mb-lg-20"
+              className="theme-dark-show mx-auto mw-100 w-250px w-lg-500px mb-10 mb-lg-20"
               src="/assets/media/auth/agency-dark.png"
               alt=""
             />

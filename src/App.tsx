@@ -56,6 +56,7 @@ import CountryDashboard from "./portal/pages/gov/CountryDashboard";
 import Welcome from "./portal/pages/misc/Welcome";
 import Terms from "./portal/pages/misc/Terms";
 import Policy from "./portal/pages/misc/Policy";
+import GetStarted from "./portal/pages/misc/GetStarted";
 
 // const LoginRedirect = () => {
 //   const hostname = window.location.hostname;
@@ -325,6 +326,10 @@ const App = () => {
             <Route
               path="/welcome"
               element={<Navigate to="/" replace />}
+            />
+            <Route
+              path="/get_started"
+              element={<GetStarted />}
             />
             <Route path="/terms" element={<Terms />} />
             <Route path="/policy" element={<Policy />} />
