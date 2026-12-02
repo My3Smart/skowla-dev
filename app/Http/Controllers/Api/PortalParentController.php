@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\SchoolGrade;
 use App\Models\Student;
+use App\Models\SchoolSession;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -323,15 +324,30 @@ class PortalParentController extends Controller
             'Tingkatan 4', 'Tingkatan 5', 'Tingkatan 6',
         ];
 
-        $dbGrades = SchoolGrade::where('school_id', $schoolId)->pluck('grade_name')->toArray();
-        $activated = SchoolGrade::where('school_id', $schoolId)
+        $grades = SchoolGrade::where('school_id', $schoolId)->get();
+
+        $dbGrades = $grades->pluck('grade_name')->toArray();
+
+        $activated = $grades
             ->where('is_active', true)
             ->pluck('grade_name')
+            ->values()
             ->toArray();
 
+        $sessions = SchoolSession::where('school_id', $schoolId)
+            ->orderBy('start_time')
+            ->get();
+
+        $gradeSessions = $grades
+            ->pluck('school_session_id', 'grade_name');
+
         return response()->json([
-            'allGrades'       => array_values(array_unique(array_merge($defaultGrades, $dbGrades))),
-            'activatedGrades' => array_values($activated),
+            'allGrades' => array_values(
+                array_unique(array_merge($defaultGrades, $dbGrades))
+            ),
+            'activatedGrades' => $activated,
+            'sessions'        => $sessions,
+            'gradeSessions'   => (object) $gradeSessions->toArray(),
         ]);
     }
 
@@ -383,5 +399,70 @@ class PortalParentController extends Controller
             new \App\Exports\AttendancesExport($request->user()->id),
             'student_attendance.xlsx'
         );
+    }
+
+    public function saveSchoolSession(Request $request)
+    {
+        $data = $request->validate([
+            'session_name' => ['required', 'in:morning,evening'],
+            'start_time'   => ['required', 'date_format:H:i'],
+            'end_time'     => ['required', 'date_format:H:i', 'after:start_time'],
+            'is_active'    => ['required', 'boolean'],
+        ]);
+
+        $schoolId = $this->schoolId($request);
+
+        $session = SchoolSession::updateOrCreate(
+            [
+                'school_id'    => $schoolId,
+                'session_name' => $data['session_name'],
+            ],
+            [
+                'start_time' => $data['start_time'],
+                'end_time'   => $data['end_time'],
+                'is_active'  => $data['is_active'],
+            ]
+        );
+
+        return response()->json([
+            'success' => 'School session saved successfully.',
+            'session' => $session,
+        ]);
+    }
+
+    public function assignGradeSession(Request $request)
+    {
+        $data = $request->validate([
+            'grade_name'        => ['required', 'string', 'max:255'],
+            'school_session_id' => ['present', 'nullable', 'integer'],
+        ]);
+
+        $schoolId = $this->schoolId($request);
+
+        $grade = SchoolGrade::where('school_id', $schoolId)
+            ->where('grade_name', $data['grade_name'])
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        if ($data['school_session_id'] !== null) {
+            $session = SchoolSession::where('school_id', $schoolId)
+                ->where('id', $data['school_session_id'])
+                ->where('is_active', true)
+                ->first();
+
+            if (!$session) {
+                return response()->json([
+                    'message' => 'Invalid or inactive school session.',
+                ], 422);
+            }
+        }
+
+        $grade->school_session_id = $data['school_session_id'];
+        $grade->save();
+
+        return response()->json([
+            'success' => 'Grade session assigned successfully.',
+            'grade'   => $grade,
+        ]);
     }
 }

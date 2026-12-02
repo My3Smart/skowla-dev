@@ -21,6 +21,7 @@ class PortalAdminController extends Controller
         'id'        => $user->id,
         'name'      => $user->name,
         'username'  => $user->username,
+        'teacher_id' => $user->teacher_id,
         'email'     => $user->email,
         'phone_num' => $user->phone_num,
         'ic'        => $user->ic,
@@ -218,27 +219,34 @@ class PortalAdminController extends Controller
     public function storeTeacher(Request $request)
     {
         $data = $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
-            'email'     => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone_num' => ['nullable', 'string', 'max:255'],
-            'ic'        => ['nullable', 'string', 'max:255'],
-            'school_id' => ['nullable', 'exists:schools,id'],
-            'password'  => ['required', 'string', 'min:8'],
+            'name'       => ['required', 'string', 'max:255'],
+            'email'      => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone_num'  => ['nullable', 'string', 'max:255'],
+            'ic'         => ['nullable', 'string', 'max:255'],
+            'teacher_id' => ['nullable', 'string', 'max:255'],
+            'address'    => ['nullable', 'string'],
+            'school_id'  => ['nullable', 'exists:schools,id'],
+            'password'   => ['required', 'string', 'min:8'],
         ]);
 
         $teacher = User::create([
-            'name'      => $data['name'],
-            'username'  => $data['email'],
-            'email'     => $data['email'],
-            'phone_num' => $data['phone_num'] ?? null,
-            'ic'        => $data['ic'] ?? null,
-            'school_id' => $data['school_id'] ?? $request->user()->school_id,
-            'password'  => Hash::make($data['password']),
+            'name'       => $data['name'],
+            'username'   => $data['email'],
+            'email'      => $data['email'],
+            'phone_num'  => $data['phone_num'] ?? null,
+            'ic'         => $data['ic'] ?? null,
+            'teacher_id' => $data['teacher_id'] ?? null,
+            'address'    => $data['address'] ?? null,
+            'school_id'  => $data['school_id'] ?? $request->user()->school_id,
+            'password'   => Hash::make($data['password']),
         ]);
 
         $teacher->syncRoles(['teacher']);
 
-        return response()->json(['teacher' => $this->serializeUser($teacher), 'success' => 'Teacher created.'], 201);
+        return response()->json([
+            'teacher' => $this->serializeUser($teacher),
+            'success' => 'Teacher created.'
+        ], 201);
     }
 
     public function updateTeacher(Request $request, User $teacher)
@@ -248,6 +256,7 @@ class PortalAdminController extends Controller
             'email'     => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($teacher->id)],
             'phone_num' => ['nullable', 'string', 'max:255'],
             'ic'        => ['nullable', 'string', 'max:255'],
+            'address'   => ['nullable', 'string'],
             'school_id' => ['nullable', 'exists:schools,id'],
             'password'  => ['nullable', 'string', 'min:8'],
         ]);
@@ -257,8 +266,13 @@ class PortalAdminController extends Controller
             'email'     => $data['email'],
             'phone_num' => $data['phone_num'] ?? null,
             'ic'        => $data['ic'] ?? null,
+            'address'   => $data['address'] ?? $teacher->address,
             'school_id' => $data['school_id'] ?? $teacher->school_id,
         ]);
+
+        if (array_key_exists('address', $data)) {
+            $teacher->address = $data['address'];
+        }
 
         if (! empty($data['password'])) {
             $teacher->password = Hash::make($data['password']);
@@ -266,7 +280,10 @@ class PortalAdminController extends Controller
 
         $teacher->save();
 
-        return response()->json(['teacher' => $this->serializeUser($teacher), 'success' => 'Teacher updated.']);
+        return response()->json([
+            'teacher' => $this->serializeUser($teacher),
+            'success' => 'Teacher updated.'
+        ]);
     }
 
     public function destroyTeacher(User $teacher)

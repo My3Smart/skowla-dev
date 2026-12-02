@@ -131,6 +131,8 @@ Route::middleware(['auth:sanctum'])->prefix('portal')->group(function () {
     Route::post('/school/grades/activate', [\App\Http\Controllers\Api\PortalParentController::class, 'activateGrade']);
     Route::post('/school/grades/add', [\App\Http\Controllers\Api\PortalParentController::class, 'addGrade']);
     Route::post('/school/grades/deactivate', [\App\Http\Controllers\Api\PortalParentController::class, 'deactivateGrade']);
+    Route::post('school/sessions/save', [\App\Http\Controllers\Api\PortalParentController::class, 'saveSchoolSession']);
+    Route::post('school/grades/session', [\App\Http\Controllers\Api\PortalParentController::class, 'assignGradeSession']);
 
     Route::middleware(['role:admin|school'])->group(function () {
         Route::get('/teachers', [\App\Http\Controllers\Api\PortalAdminController::class, 'teachers']);

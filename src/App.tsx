@@ -125,13 +125,71 @@ import GetStarted from "./portal/pages/misc/GetStarted";
 //   return <SchoolLogin />;
 // };
 
+// const LoginRedirect = () => {
+//   return <Login />;
+// };
+
 const LoginRedirect = () => {
+  const hostname = window.location.hostname;
+
+  if (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "dev.skowla.com" ||
+    hostname === "login.skowla.com" ||
+    hostname === "login.skoola.my"
+  ) {
+    return <Login />;
+  }
+
+  if (
+    hostname === "skowla.com" ||
+    hostname.endsWith(".skowla.com") ||
+    hostname === "skoola.my" ||
+    hostname.endsWith(".skoola.my")
+  ) {
+    window.location.replace("https://login.skowla.com/");
+    return null;
+  }
+
   return <Login />;
 };
 
 const SchoolLoginRedirect = () => {
+  const hostname = window.location.hostname;
+
+  if (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "dev.skowla.com" ||
+    hostname === "school.skowla.com" ||
+    hostname === "school.skoola.my"
+  ) {
+    return <SchoolLogin />;
+  }
+
+  if (
+    hostname === "skowla.com" ||
+    hostname.endsWith(".skowla.com")
+  ) {
+    window.location.replace("https://school.skowla.com/");
+    return null;
+  }
+
+  if (
+    hostname === "skoola.my" ||
+    hostname.endsWith(".skoola.my")
+  ) {
+    window.location.replace("https://school.skoola.my/");
+    return null;
+  }
+
   return <SchoolLogin />;
 };
+
+// const SchoolLoginRedirect = () => {
+//   return <SchoolLogin />;
+// };
 
 const App = () => {
   const hostname = window.location.hostname;
@@ -145,8 +203,18 @@ const App = () => {
   //   hostname === "school.skowla.com";
   //   // hostname === "school.skoola.my";
 
-  const isLoginSubdomain = false;
-  const isSchoolLoginSubdomain = false;
+  // const isLoginSubdomain = false;
+  // const isSchoolLoginSubdomain = false;
+
+  const isLoginSubdomain =
+    hostname === "login.skowla.com" ||
+    hostname === "login.skoola.my";
+
+  const isSchoolLoginSubdomain =
+    hostname === "school.skowla.com" ||
+    hostname === "school.skoola.my";
+
+  // const isSchoolLoginSubdomain = false;
 
   return (
     <BrowserRouter>

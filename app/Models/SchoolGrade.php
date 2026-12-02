@@ -11,11 +11,20 @@ class SchoolGrade extends Model
         'school_id',
         'grade_name',
         'is_active',
+        'school_session_id',
     ];
 
     public function classes()
-{
-    return $this->hasMany(SchoolClass::class, 'school_grade_id');
-}
+    {
+        return $this->hasMany(SchoolClass::class, 'school_grade_id');
+    }
+
+    public function schoolSession()
+    {
+        return $this->belongsTo(
+            SchoolSession::class,
+            'school_session_id'
+        );
+    }
 
 }
