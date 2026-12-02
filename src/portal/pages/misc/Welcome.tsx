@@ -250,8 +250,36 @@ const MY: Record<string, string> = {
 let LANG: "en" | "my" = "en";
 const T = (s: string) => (LANG === "my" ? MY[s] ?? s : s);
 
- const LOGIN_URL = (() => { const h = typeof window !== "undefined" ? window.location.hostname : ""; return h === "skowla.com" || h.endsWith(".skowla.com") || h === "skoola.my" || h.endsWith(".skoola.my") ? "https://login.skowla.com/" : "/login"; })();
+ //const LOGIN_URL = (() => { const h = typeof window !== "undefined" ? window.location.hostname : ""; return h === "skowla.com" || h.endsWith(".skowla.com") || h === "skoola.my" || h.endsWith(".skoola.my") ? "https://login.skowla.com/" : "/login"; })();
 //const LOGIN_URL = "/login";
+
+const LOGIN_URL = (() => {
+  const h = typeof window !== "undefined"
+    ? window.location.hostname
+    : "";
+
+  // Local and development
+  if (
+    h === "localhost" ||
+    h === "127.0.0.1" ||
+    h === "dev.skowla.com"
+  ) {
+    return "/login";
+  }
+
+  // Cloud
+  if (
+    h === "skowla.com" ||
+    h.endsWith(".skowla.com") ||
+    h === "skoola.my" ||
+    h.endsWith(".skoola.my")
+  ) {
+    return "https://login.skowla.com/";
+  }
+
+  return "/login";
+})();
+
 export default function Welcome() {
   const ready = useMetronic();
   const [lang, setLang] = useState<"en" | "my">(() => (localStorage.getItem("landing_lang") === "my" ? "my" : "en"));
