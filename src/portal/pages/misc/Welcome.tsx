@@ -21,7 +21,7 @@ const PURPLE = "#7C3AED";
 
 const COMPANY_PHONE = "013-534 1977";
 const COMPANY_WHATSAPP = "60135341977";
-const COMPANY_EMAIL = "my3sssofficial@gmail.com";
+const COMPANY_EMAIL = "admin@my3smart.com";
 
 const ENQUIRY_OPTIONS = [
   "General enquiry",
@@ -69,7 +69,7 @@ const APP_POINTS = [
 ];
 
 const SPONSORS = [
-  { name: "Sponsor 1", logo: "/sponsors/sponsor-1.png" },
+  { name: "Sponsor 1", logo: "/sponsors/mayapada-logo.png" },
   { name: "Sponsor 2", logo: "/sponsors/sponsor-2.png" },
   { name: "Sponsor 3", logo: "/sponsors/sponsor-3.png" },
   { name: "Sponsor 4", logo: "/sponsors/sponsor-4.png" },
@@ -246,6 +246,9 @@ const MY: Record<string, string> = {
   "Our Sponsors": "Penaja Kami",
   "Together, We Make a Difference": "Bersama, Kita Membawa Perubahan",
   "Proudly supported by our valued sponsors who share our vision of building smarter schools.": "Disokong oleh penaja kami yang berkongsi visi dalam membina sekolah yang lebih pintar.",
+  "Send enquiry with Gmail": "Hantar pertanyaan melalui Gmail",
+  "WhatsApp or Gmail opens in a new tab with your details filled in — just press send.":
+  "WhatsApp atau Gmail akan dibuka dalam tab baharu dengan maklumat anda diisi secara automatik — hanya tekan hantar.",
 };
 let LANG: "en" | "my" = "en";
 const T = (s: string) => (LANG === "my" ? MY[s] ?? s : s);
@@ -296,9 +299,9 @@ export default function Welcome() {
   }, []);
 
   function buildEnquiry(form: HTMLFormElement) {
-    const data = new FormData(form);
+  const data = new FormData(form);
 
-    return `Skowla Website Enquiry
+  return `Skowla website enquiry
 
 Name: ${data.get("name")}
 Email: ${data.get("email")}
@@ -307,28 +310,32 @@ Interest: ${data.get("interest")}
 
 Message:
 ${data.get("message")}`;
-  }
+}
 
-  function sendWhatsApp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+function sendWhatsApp(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
 
-    window.open(
-      `https://wa.me/${COMPANY_WHATSAPP}?text=${encodeURIComponent(
-        buildEnquiry(event.currentTarget)
-      )}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  }
+  window.open(
+    `https://wa.me/${COMPANY_WHATSAPP}?text=${encodeURIComponent(
+      buildEnquiry(event.currentTarget)
+    )}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
+}
 
-  function sendEmail(form: HTMLFormElement | null) {
-    if (!form || !form.reportValidity()) return;
+function sendEmail(form: HTMLFormElement | null) {
+  if (!form || !form.reportValidity()) return;
 
-    window.location.href =
-      `mailto:${COMPANY_EMAIL}` +
-      `?subject=${encodeURIComponent("Skowla Website Enquiry")}` +
-      `&body=${encodeURIComponent(buildEnquiry(form))}`;
-  }
+  const subject = encodeURIComponent("Skowla website enquiry");
+  const body = encodeURIComponent(buildEnquiry(form));
+
+  window.open(
+    `https://mail.google.com/mail/?view=cm&fs=1&to=${COMPANY_EMAIL}&su=${subject}&body=${body}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
+}
 
   if (!ready) return <div className="min-vh-100 d-flex flex-center text-muted">Memuatkan…</div>;
 
@@ -1306,7 +1313,9 @@ ${data.get("message")}`;
 
                 {/* Email */}
                 <a
-                  href={`mailto:${COMPANY_EMAIL}`}
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${COMPANY_EMAIL}`}
+target="_blank"
+rel="noopener noreferrer"
                   className="d-flex align-items-center gap-4 text-decoration-none"
                   style={{ color: NAVY }}
                 >
@@ -1481,45 +1490,43 @@ ${data.get("message")}`;
                 </div>
 
                 {/* Submit Buttons */}
-                <div className="d-flex flex-column gap-3 mt-8">
+<div className="d-flex flex-column gap-3 mt-8">
 
-                  {/* WhatsApp */}
-                  <button
-                    type="submit"
-                    className="btn w-100 fw-bold text-white d-flex align-items-center justify-content-center gap-2"
-                    style={{
-                      background: "#16A34A",
-                      borderRadius: 10,
-                    }}
-                  >
-                    <MessageCircle size={18} />
-                    {T("Send enquiry with WhatsApp")}
-                  </button>
+  {/* WhatsApp */}
+  <button
+    type="submit"
+    className="btn w-100 fw-bold text-white d-flex align-items-center justify-content-center gap-2"
+    style={{
+      background: "#16A34A",
+      borderRadius: 10,
+    }}
+  >
+    <MessageCircle size={18} />
+    {T("Send enquiry with WhatsApp")}
+  </button>
 
-                  {/* Email */}
-                  <button
-                    type="button"
-                    className="btn w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
-                    style={{
-                      color: BLUE,
-                      border: `1.5px solid ${BLUE}`,
-                      borderRadius: 10,
-                    }}
-                    onClick={(e) =>
-                      sendEmail(e.currentTarget.form)
-                    }
-                  >
-                    <Mail size={18} />
-                    {T("Send enquiry with email")}
-                  </button>
+  {/* Gmail */}
+  <button
+    type="button"
+    className="btn w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
+    style={{
+      color: BLUE,
+      border: `1.5px solid ${BLUE}`,
+      borderRadius: 10,
+    }}
+    onClick={(e) => sendEmail(e.currentTarget.form)}
+  >
+    <Mail size={18} />
+    {T("Send enquiry with Gmail")}
+  </button>
 
-                </div>
+</div>
 
-                <p className="text-gray-500 fs-8 text-center mt-4 mb-0">
-                  {T(
-                    "WhatsApp or your email app opens with your details filled in — just press send."
-                  )}
-                </p>
+<p className="text-gray-500 fs-8 text-center mt-4 mb-0">
+  {T(
+    "WhatsApp or Gmail opens in a new tab with your details filled in — just press send."
+  )}
+</p>
 
               </form>
             </div>

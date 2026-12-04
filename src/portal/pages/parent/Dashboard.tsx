@@ -30,7 +30,7 @@ interface DashboardResponse {
   parent: ParentInfo;
   students: Record<string, string>;
   attendanceList: AttendanceRow[];
-  attendanceData: Record<string, [number, number]>;
+  attendanceData: Record<string, [number, number, number]>;
 }
 
 export default function Dashboard() {
@@ -62,14 +62,15 @@ export default function Dashboard() {
 
       if (!element) return;
 
-      const [presentCount, absentCount] =
-        attendanceData[studentId] ?? [0, 0];
+      const [presentCount, absentCount, lateCount] =
+        attendanceData[studentId] ?? [0, 0, 0];
 
       console.log("YEARLY CHART:", {
         studentId,
         studentName,
         presentCount,
         absentCount,
+        lateCount,
       });
 
       const chart = new ApexCharts(element, {
@@ -79,11 +80,11 @@ export default function Dashboard() {
           height: 280,
         },
 
-        series: [presentCount, absentCount],
+        series: [presentCount, absentCount, lateCount],
 
-        labels: ["Present", "Absent"],
+        labels: ["Present", "Absent", "Late"],
 
-        colors: ["#50cd89", "#f1416c"],
+        colors: ["#50cd89", "#f1416c", "#ffc700"],
 
         legend: {
           show: false,
@@ -239,19 +240,34 @@ export default function Dashboard() {
                                 <td className="ps-0">{attendance.student?.school?.name ?? "-"}</td>
                                 <td className="ps-0">{attendance.student?.grade ?? "-"}</td>
                                 <td className="ps-0">{attendance.student?.class_name ?? "-"}</td>
-                                {attendance.status === "attend" ? (
-                                  <td className="text-center">
-                                    <a className="badge status-badge" style={{ backgroundColor: "#50cd89" }}>
+                                <td className="text-center">
+                                  {attendance.status === "attend" ? (
+                                    <span
+                                      className="badge status-badge"
+                                      style={{ backgroundColor: "#50cd89" }}
+                                    >
                                       Present
-                                    </a>
-                                  </td>
-                                ) : (
-                                  <td className="text-center">
-                                    <a className="badge status-badge" style={{ backgroundColor: "#f1416c" }}>
+                                    </span>
+                                  ) : attendance.status === "late" ? (
+                                    <span
+                                      className="badge status-badge"
+                                      style={{ backgroundColor: "#ffc700" }}
+                                    >
+                                      Late
+                                    </span>
+                                  ) : attendance.status === "absent" ? (
+                                    <span
+                                      className="badge status-badge"
+                                      style={{ backgroundColor: "#f1416c" }}
+                                    >
                                       Absent
-                                    </a>
-                                  </td>
-                                )}
+                                    </span>
+                                  ) : (
+                                    <span className="badge bg-secondary">
+                                      Unknown
+                                    </span>
+                                  )}
+                                </td>
                                 <td className="ps-9">
                                   {attendance.status === "absent" ? (
                                     <div className="d-flex flex-column">

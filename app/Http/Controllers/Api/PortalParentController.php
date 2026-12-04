@@ -44,9 +44,13 @@ class PortalParentController extends Controller
         $parent = $request->user();
         $currentYear = Carbon::now()->year;
 
-        $studentIds = $parent->students ? $parent->students->pluck('id')->toArray() : [];
+        $studentIds = $parent->students
+            ? $parent->students->pluck('id')->toArray()
+            : [];
 
-        $students = Student::whereIn('id', $studentIds)->pluck('name', 'id')->toArray();
+        $students = Student::whereIn('id', $studentIds)
+            ->pluck('name', 'id')
+            ->toArray();
 
         $attendanceList = Attendance::whereIn('student_id', $studentIds)
             ->whereDate('date', Carbon::today())
@@ -57,21 +61,32 @@ class PortalParentController extends Controller
             ->values();
 
         $counts = function (string $status) use ($studentIds, $currentYear) {
-            return Attendance::whereIn('student_id', $studentIds)
-                ->whereYear('date', $currentYear)
-                ->where('status', $status)
-                ->select('student_id', DB::raw('count(*) as total'))
-                ->groupBy('student_id')
+            return DB::table('records as r')
+                ->join('students as s', 's.card_id', '=', 'r.card_id')
+                ->whereIn('s.id', $studentIds)
+                ->whereYear('r.time', $currentYear)
+                ->where('r.status', $status)
+                ->select(
+                    's.id as student_id',
+                    DB::raw('COUNT(DISTINCT DATE(r.time)) as total')
+                )
+                ->groupBy('s.id')
                 ->pluck('total', 'student_id')
                 ->toArray();
         };
 
         $attend = $counts('attend');
         $absent = $counts('absent');
+        $late = $counts('late');
 
         $attendanceData = [];
+
         foreach ($students as $id => $name) {
-            $attendanceData[$id] = [(int) ($attend[$id] ?? 0), (int) ($absent[$id] ?? 0)];
+            $attendanceData[$id] = [
+                (int) ($attend[$id] ?? 0),
+                (int) ($absent[$id] ?? 0),
+                (int) ($late[$id] ?? 0),
+            ];
         }
 
         return response()->json([
