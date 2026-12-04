@@ -70,10 +70,10 @@ const APP_POINTS = [
 
 const SPONSORS = [
   { name: "Sponsor 1", logo: "/sponsors/mayapada-logo.png" },
-  { name: "Sponsor 2", logo: "/sponsors/sponsor-2.png" },
-  { name: "Sponsor 3", logo: "/sponsors/sponsor-3.png" },
-  { name: "Sponsor 4", logo: "/sponsors/sponsor-4.png" },
-  { name: "Sponsor 5", logo: "/sponsors/sponsor-5.png" },
+  { name: "Sponsor 2", logo: "/sponsors/mayapada-logo2.png" },
+  { name: "Sponsor 3", logo: "/sponsors/mayapada-logo3.png" },
+  { name: "Sponsor 4", logo: "/sponsors/mayapada-logo4.png" },
+  { name: "Sponsor 5", logo: "/sponsors/mayapada-logo5.png" },
 ];
 
 const PLAN = ["All core features included", "Unlimited students & staff", "Lifetime updates & support", "No recurring fees"];
