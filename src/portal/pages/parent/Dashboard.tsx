@@ -175,6 +175,15 @@ export default function Dashboard() {
                                     />
                                     <div className="fs-8 fw-semibold text-muted">Absent</div>
                                   </div>
+                                  <div className="d-flex align-items-center mb-2">
+                                    <div
+                                      className="bullet bullet-dot w-8px h-7px bg-warning me-2"
+                                      style={{ backgroundColor: "#ffc700" }}
+                                    />
+                                    <div className="fs-8 fw-semibold text-muted">
+                                      Late
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -226,7 +235,7 @@ export default function Dashboard() {
                         <tbody className="fs-6 fw-semibold text-gray-600">
                           {attendanceList.length === 0 ? (
                             <tr>
-                              <td className="text-center" colSpan={8}>
+                              <td className="text-center" colSpan={9}>
                                 No attendance records.
                               </td>
                             </tr>
@@ -234,8 +243,13 @@ export default function Dashboard() {
                             attendanceList.map((attendance) => (
                               <tr key={attendance.id}>
                                 <td className="ps-9">{attendance.date}</td>
-                                <td className="ps-9">{attendance.check_in}</td>
-                                <td className="ps-9">{attendance.check_out}</td>
+                                <td className="ps-9">
+                                  {attendance.check_in ?? "-"}
+                                </td>
+
+                                <td className="ps-9">
+                                  {attendance.check_out ?? "-"}
+                                </td>
                                 <td className="ps-0">{attendance.student?.name ?? "-"}</td>
                                 <td className="ps-0">{attendance.student?.school?.name ?? "-"}</td>
                                 <td className="ps-0">{attendance.student?.grade ?? "-"}</td>
@@ -268,7 +282,7 @@ export default function Dashboard() {
                                     </span>
                                   )}
                                 </td>
-                                <td className="ps-9">
+                                {/* <td className="ps-9">
                                   {attendance.status === "absent" ? (
                                     <div className="d-flex flex-column">
                                       <span>{attendance.remarks ?? "-"}</span>
@@ -283,6 +297,9 @@ export default function Dashboard() {
                                   ) : (
                                     "-"
                                   )}
+                                </td> */}
+                                <td className="ps-9">
+                                  {attendance.remarks || "-"}
                                 </td>
                               </tr>
                             ))

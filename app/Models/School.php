@@ -38,5 +38,10 @@ class School extends Model
     {
         return $this->hasMany(Student::class);
     }
+
+    public function canteens()
+    {
+        return $this->hasMany(Canteen::class);
+    }
 }
 

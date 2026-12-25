@@ -72,6 +72,7 @@ class Kernel extends HttpKernel
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         'require.student.profile' => \App\Http\Middleware\RequireStudentProfile::class,
         'parentVerified' => \App\Http\Middleware\ParentVerified::class,
+        'cbs.parent' => \App\Http\Middleware\AuthenticateCbsParent::class,
 
     ];
 }

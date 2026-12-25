@@ -51,4 +51,18 @@ return [
         'organization_id' => env('CBS_ORGANIZATION_ID'),
     ],
 
+    'odoo' => [
+        'url' => env('ODOO_API_URL'),
+        'api_key' => env('ODOO_API_KEY'),
+    ],
+
+    'cbs_auth' => [
+        'url' => env('CBS_AUTH_BASE_URL'),
+        'organization_id' => env('CBS_SKOOLA_ORGANIZATION_ID'),
+    ],
+
+    'wallet_notification' => [
+        'api_key' => env('SKOWLA_NOTIFICATION_API_KEY'),
+    ],
+
 ];

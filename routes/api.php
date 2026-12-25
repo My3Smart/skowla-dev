@@ -9,6 +9,10 @@ use App\Http\Controllers\Api\ReceiveController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\SsoController;
 use App\Http\Controllers\EwalletController;
+use App\Http\Controllers\Api\CanteenController;
+use App\Http\Controllers\Api\WalletNotificationController;
+use App\Http\Controllers\Api\WalletAttendanceController;
+use App\Http\Controllers\Api\WalletLeaveNoteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,7 +57,100 @@ Route::get('/portal/get-students-by-parent-ic', [
     'getStudentsByParentIc'
 ]);
 
+Route::get(
+    '/ewallet/canteen/menu',
+    [CanteenController::class, 'menu']
+)->middleware('throttle:60,1');
+
 Route::post('portal/login', [\App\Http\Controllers\Api\PortalController::class, 'login']);
+
+/*
+|--------------------------------------------------------------------------
+| Wallet Notification API
+|--------------------------------------------------------------------------
+*/
+
+// Attendance service - authenticated using API key in controller
+Route::post('/wallet/notifications/attendance', [
+    WalletNotificationController::class,
+    'storeAttendance'
+])->middleware('throttle:120,1');
+
+// Authenticated parent wallet notifications
+Route::middleware(['auth:sanctum', 'role:parent'])
+    ->prefix('wallet/notifications')
+    ->group(function () {
+
+        Route::get('/', [
+            WalletNotificationController::class,
+            'index'
+        ]);
+
+        Route::get('/unread-count', [
+            WalletNotificationController::class,
+            'unreadCount'
+        ]);
+
+        Route::patch('/read-all', [
+            WalletNotificationController::class,
+            'markAllAsRead'
+        ]);
+
+        Route::patch('/{id}/read', [
+            WalletNotificationController::class,
+            'markAsRead'
+        ])->whereNumber('id');
+
+    });
+
+    // CBS-authenticated parent wallet notifications
+    Route::middleware(['cbs.parent'])
+    ->prefix('ewallet/notifications')
+    ->group(function () {
+
+        Route::get('/', [
+            WalletNotificationController::class,
+            'index'
+        ]);
+
+        Route::get('/unread-count', [
+            WalletNotificationController::class,
+            'unreadCount'
+        ]);
+
+        Route::patch('/read-all', [
+            WalletNotificationController::class,
+            'markAllAsRead'
+        ]);
+
+        Route::patch('/{id}/read', [
+            WalletNotificationController::class,
+            'markAsRead'
+        ])->whereNumber('id');
+
+    });
+
+    Route::middleware(['cbs.parent'])
+    ->get(
+        '/ewallet/attendance/today',
+        [WalletAttendanceController::class, 'today']
+    );
+
+    Route::middleware(['cbs.parent'])
+    ->prefix('ewallet/leave-notes')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [WalletLeaveNoteController::class, 'index']
+        );
+
+        Route::post(
+            '/',
+            [WalletLeaveNoteController::class, 'store']
+        );
+
+    });
 
 Route::middleware(['auth:sanctum'])->prefix('portal')->group(function () {
     Route::post('/logout', [\App\Http\Controllers\Api\PortalController::class, 'logout']);

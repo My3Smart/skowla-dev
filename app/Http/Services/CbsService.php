@@ -39,6 +39,8 @@ class CbsService
             Log::error('CBS user synchronization failed', [
                 'skoola_user_id' => $user->id,
                 'status' => $response->status(),
+                'cbs_error' => $response->json('error'),
+                'cbs_message' => $response->json('message'),
             ]);
 
             throw new RuntimeException(

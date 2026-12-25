@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { AppLayout } from "@/portal/layouts/AppLayout";
 import { api, API_BASE, getToken } from "@/portal/api";
 
@@ -25,67 +24,67 @@ export default function Attendance() {
       .finally(() => setLoading(false));
   }, []);
 
-  
-const handleExport = async () => {
-  if (exporting) return;
 
-  setExporting(true);
+  const handleExport = async () => {
+    if (exporting) return;
 
-  try {
-    const token = getToken();
+    setExporting(true);
 
-    const response = await fetch(
-      "/api/portal/parent/attendance/export",
-      {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          Accept: "application/json",
-          "X-Requested-With": "XMLHttpRequest",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+    try {
+      const token = getToken();
+
+      const response = await fetch(
+        "/api/portal/parent/attendance/export",
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Export failed:", response.status, errorText);
+        throw new Error(`Export failed: ${response.status}`);
       }
-    );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Export failed:", response.status, errorText);
-      throw new Error(`Export failed: ${response.status}`);
+      const contentType = response.headers.get("content-type") || "";
+
+      if (
+        !contentType.includes("spreadsheetml") &&
+        !contentType.includes("application/octet-stream")
+      ) {
+        const errorText = await response.text();
+        console.error("Invalid Excel response:", errorText);
+        throw new Error("Server did not return an Excel file.");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "student_attendance.xlsx";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 1000);
+
+    } catch (error) {
+      console.error("Attendance export error:", error);
+      alert("Unable to export attendance. Please try again.");
+    } finally {
+      setExporting(false);
     }
-
-    const contentType = response.headers.get("content-type") || "";
-
-    if (
-      !contentType.includes("spreadsheetml") &&
-      !contentType.includes("application/octet-stream")
-    ) {
-      const errorText = await response.text();
-      console.error("Invalid Excel response:", errorText);
-      throw new Error("Server did not return an Excel file.");
-    }
-
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "student_attendance.xlsx";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    window.setTimeout(() => {
-      window.URL.revokeObjectURL(url);
-    }, 1000);
-
-  } catch (error) {
-    console.error("Attendance export error:", error);
-    alert("Unable to export attendance. Please try again.");
-  } finally {
-    setExporting(false);
-  }
-};
+  };
 
 
   return (
@@ -126,13 +125,12 @@ const handleExport = async () => {
                     <th>Date</th>
                     <th>Status</th>
                     <th>Remarks</th>
-                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody className="fs-6 fw-semibold text-gray-600">
                   {attendances.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center">
+                      <td colSpan={7} className="text-center">
                         No attendance records found.
                       </td>
                     </tr>
@@ -144,9 +142,36 @@ const handleExport = async () => {
                         <td>{row.check_in ?? "-"}</td>
                         <td>{row.check_out ?? "-"}</td>
                         <td>{row.date ?? "-"}</td>
-                        <td>{row.status ?? "-"}</td>
-                        <td>{row.remarks ?? "-"}</td>
                         <td>
+                          {row.status?.toLowerCase() === "attend" ? (
+                            <span
+                              className="badge"
+                              style={{ backgroundColor: "#50cd89", color: "#fff" }}
+                            >
+                              Present
+                            </span>
+                          ) : row.status?.toLowerCase() === "late" ? (
+                            <span
+                              className="badge"
+                              style={{ backgroundColor: "#ffc700", color: "#fff" }}
+                            >
+                              Late
+                            </span>
+                          ) : row.status?.toLowerCase() === "absent" ? (
+                            <span
+                              className="badge"
+                              style={{ backgroundColor: "#f1416c", color: "#fff" }}
+                            >
+                              Absent
+                            </span>
+                          ) : (
+                            <span className="badge badge-light-secondary">
+                              Unknown
+                            </span>
+                          )}
+                        </td>
+                        <td>{row.remarks || "-"}</td>
+                        {/* <td>
                           {row.status?.toLowerCase() === "absent" && (
                             <Link
                               to={`/parent/remarks/edit?id=${row.id}`}
@@ -155,7 +180,7 @@ const handleExport = async () => {
                               Edit
                             </Link>
                           )}
-                        </td>
+                        </td> */}
                       </tr>
                     ))
                   )}
